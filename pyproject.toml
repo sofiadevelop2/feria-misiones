@@ -1,0 +1,31 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# Reglas activadas (además de las básicas E y F):
+select = [
+    "E", "W",  # estilo PEP 8
+    "F",       # errores reales: variables sin usar, imports rotos
+    "I",       # imports ordenados
+    "N",       # nombres según PEP 8 (snake_case, CamelCase)
+    "B",       # bugs comunes (bugbear)
+    "UP",      # sintaxis moderna de Python
+    "SIM",     # simplificaciones (if/else innecesarios, etc.)
+    "C90",     # complejidad ciclomática: detecta código espagueti
+    "RET",     # returns innecesarios o inconsistentes
+    "PL",      # pylint: funciones con demasiados argumentos, ramas o returns
+]
+
+[tool.ruff.lint.mccabe]
+# Una función con más de 8 caminos posibles es difícil de leer: hay que dividirla.
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 8
+max-returns = 4
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

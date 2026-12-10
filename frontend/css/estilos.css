@@ -1,0 +1,170 @@
+/* Paleta inspirada en Misiones: selva, tierra colorada y yerba. */
+:root {
+  --verde: #1f6b3a;
+  --verde-oscuro: #144a28;
+  --verde-claro: #e6f2ea;
+  --tierra: #b5452b;
+  --tierra-claro: #fbe9e4;
+  --amarillo: #f2b630;
+  --amarillo-claro: #fdf3d9;
+  --azul-claro: #e4eef9;
+  --azul: #2a5d8f;
+  --texto: #1d2420;
+  --texto-suave: #5b665f;
+  --fondo: #f6f4ef;
+  --superficie: #ffffff;
+  --borde: #dcd8cf;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgb(0 0 0 / 8%), 0 4px 12px rgb(0 0 0 / 4%);
+}
+
+* { box-sizing: border-box; }
+
+/* El atributo hidden tiene que ganarle a cualquier display de las clases. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 .5rem; }
+h2 { margin-top: 1.5rem; }
+.tarjeta h2, .tarjeta h3 { margin-top: 0; }
+h4 { margin-top: 1rem; font-size: .95rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .03em; }
+p { margin: .25rem 0; }
+
+/* ---------- Barra superior ---------- */
+.barra {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem 1rem; background: var(--verde); color: #fff;
+}
+.barra__marca { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.barra__usuario { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.barra .etiqueta { background: var(--verde-oscuro); color: #fff; }
+.barra .boton { background: transparent; color: #fff; border-color: rgb(255 255 255 / 60%); }
+
+.contenido { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+
+/* ---------- Tarjetas y grillas ---------- */
+.tarjeta {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: 1rem; box-shadow: var(--sombra); margin-bottom: 1rem;
+}
+.tarjeta__encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
+.grilla { margin-bottom: 1rem; }
+.grilla > .tarjeta { margin-bottom: 0; }
+details.tarjeta summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: .75rem; }
+
+.lista { list-style: none; padding: 0; margin: 0; }
+.fila {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+  padding: .4rem 0; border-bottom: 1px solid var(--borde);
+}
+.fila:last-child { border-bottom: none; }
+.requisito { padding: .5rem 0; border-bottom: 1px dashed var(--borde); }
+.requisito:last-child { border-bottom: none; }
+.requisito__encabezado { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+
+.sutil { color: var(--texto-suave); font-size: .9rem; }
+.observacion {
+  background: var(--tierra-claro); border-left: 3px solid var(--tierra);
+  padding: .35rem .6rem; border-radius: 4px; font-size: .9rem;
+}
+.cupo { font-size: .95rem; }
+
+/* ---------- Formularios ---------- */
+.formulario { display: grid; gap: .6rem; }
+.formulario label { display: grid; gap: .2rem; font-weight: 600; font-size: .9rem; }
+.en-linea { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .4rem; }
+.en-linea input, .en-linea select { flex: 1 1 140px; }
+.casilla { display: flex !important; align-items: center; gap: .4rem; font-weight: 400 !important; }
+
+input, select, textarea {
+  font: inherit; padding: .45rem .6rem; border: 1px solid var(--borde); border-radius: 6px;
+  background: #fff; min-width: 0;
+}
+input:focus, select:focus, textarea:focus, .boton:focus-visible {
+  outline: 2px solid var(--amarillo); outline-offset: 1px;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  font: inherit; font-weight: 600; cursor: pointer; padding: .5rem 1rem;
+  border-radius: 6px; border: 1px solid var(--borde); background: #fff; color: var(--texto);
+}
+.boton:hover { filter: brightness(.95); }
+.boton[disabled] { opacity: .6; cursor: wait; }
+.boton--primario { background: var(--verde); border-color: var(--verde); color: #fff; }
+.boton--peligro { background: #fff; border-color: var(--tierra); color: var(--tierra); }
+.boton--chico { padding: .3rem .7rem; font-size: .85rem; }
+.boton--activo { border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
+.acciones { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
+.fila .acciones { margin-top: 0; }
+
+.filtros { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+/* ---------- Pestañas ---------- */
+.pestanias { display: flex; gap: .25rem; border-bottom: 2px solid var(--borde); margin-bottom: 1rem; overflow-x: auto; }
+.pestania {
+  padding: .6rem 1rem; text-decoration: none; color: var(--texto-suave); font-weight: 600;
+  border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap;
+}
+.pestania--activa { color: var(--verde); border-bottom-color: var(--verde); }
+
+/* ---------- Etiquetas de estado ---------- */
+.etiqueta {
+  display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem;
+  font-weight: 600; white-space: nowrap; background: #eee; color: var(--texto);
+}
+.etiqueta--aprobada, .etiqueta--validado, .etiqueta--abierta {
+  background: var(--verde-claro); color: var(--verde-oscuro);
+}
+.etiqueta--pendiente, .etiqueta--presentado, .etiqueta--en_espera, .etiqueta--incompleto {
+  background: var(--amarillo-claro); color: #7a5400;
+}
+.etiqueta--rechazada, .etiqueta--observado, .etiqueta--cancelada {
+  background: var(--tierra-claro); color: var(--tierra);
+}
+.etiqueta--completo { background: var(--verde-claro); color: var(--verde-oscuro); }
+.etiqueta--baja, .etiqueta--cerrada, .etiqueta--sin_presentar { background: #ececec; color: var(--texto-suave); }
+
+/* ---------- Pantalla de acceso ---------- */
+.acceso { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; padding-top: 1rem; }
+.acceso__presentacion h1 { font-size: 2.4rem; color: var(--verde); }
+.acceso__presentacion p { font-size: 1.1rem; }
+.acceso__formularios .tarjeta { display: grid; gap: .6rem; }
+.acceso__formularios label { display: grid; gap: .2rem; font-weight: 600; font-size: .9rem; }
+.pasos { padding-left: 1.2rem; margin-top: 1rem; }
+.pasos li { margin: .4rem 0; padding-left: .25rem; }
+.pasos li::marker { color: var(--tierra); font-weight: 700; }
+
+.feria h3 { color: var(--verde-oscuro); }
+
+/* ---------- Avisos ---------- */
+.aviso {
+  position: fixed; left: 50%; bottom: 1.25rem; transform: translate(-50%, 150%);
+  max-width: min(92vw, 480px); padding: .75rem 1.1rem; border-radius: var(--radio);
+  box-shadow: var(--sombra); font-weight: 600; transition: transform .25s ease, visibility .25s; z-index: 10; visibility: hidden;
+}
+.aviso--visible { transform: translate(-50%, 0); visibility: visible; }
+.aviso--ok { background: var(--verde); color: #fff; }
+.aviso--error { background: var(--tierra); color: #fff; }
+.aviso--info { background: var(--azul); color: #fff; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 720px) {
+  .acceso { grid-template-columns: 1fr; gap: 1rem; }
+  .acceso__presentacion h1 { font-size: 1.8rem; }
+  .grilla { grid-template-columns: 1fr; }
+}
+
+/* ---------- Edición en línea ---------- */
+.editar summary { cursor: pointer; color: var(--texto-suave); font-size: .85rem; }
+.editar[open] { background: var(--fondo); border-radius: 6px; padding: .5rem; margin: .25rem 0; }
+.editar .formulario { margin-top: .5rem; }

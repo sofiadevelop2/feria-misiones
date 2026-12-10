@@ -1,0 +1,15 @@
+fastapi==0.163.1
+# Fijada: opentelemetry-api 1.46 rompe FastAPI (error 500 en todos los pedidos)
+opentelemetry-api==1.45.2
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+pydantic-settings==2.16.4
+bcrypt==5.1.0
+pyjwt==2.15.1
+slowapi==0.1.10
+# Validación de emails en los esquemas (EmailStr)
+email-validator==2.4.0
+# Necesaria para el formulario de login (OAuth2PasswordRequestForm)
+python-multipart==0.0.34
