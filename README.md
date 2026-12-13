@@ -157,12 +157,15 @@ docs/                   # DER y arquitectura
 frontend/               # interfaz web (HTML + JS sin frameworks) + nginx
   index.html
   css/estilos.css       # variables de diseño (colores, radios) y componentes
+  fuentes/              # tipografía Plus Jakarta Sans (licencia OFL), funciona sin internet
   img/logo.svg          # logo y favicon
+  img/feria.svg         # ilustración de la pantalla de acceso
   js/app.js             # enrutador: decide qué vista mostrar según #/ruta
   js/api.js             # único módulo que hace fetch
   js/sesion.js          # único módulo que usa localStorage (token)
   js/ui.js              # HTML seguro (anti XSS), avisos, confirmaciones, acciones
   js/iconos.js          # íconos SVG (en lugar de emojis)
+  js/componentes.js     # piezas visuales compartidas: fecha, barra de cupo, progreso
   js/vistas/            # acceso, emprendedor, organizador
   nginx.conf            # sirve el front y reenvía /api a la API
 pyproject.toml          # configuración de ruff y pytest

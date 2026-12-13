@@ -145,6 +145,7 @@ Los mismos principios que en el backend, en chico:
 | `js/api.js` | Hablar con la API. Es el **único** que hace `fetch`; las vistas llaman `api.ferias.crear(datos)` y nunca arman URLs ni encabezados. Si el token vence (401), cierra la sesión. |
 | `js/sesion.js` | Guardar el token. Es el **único** que toca `localStorage`. |
 | `js/ui.js` | Utilidades compartidas: HTML seguro, avisos, formateo de fechas y precios, delegación de eventos. |
+| `js/componentes.js` | Piezas visuales que usan las dos vistas (fecha en bloque, barra de cupo, progreso de requisitos, recuadros de resumen). Se escriben una vez y se reutilizan (DRY). |
 | `js/app.js` | Enrutador: según `#/ruta` y el rol del usuario, monta una vista. Un emprendedor que escribe `#/organizador` es redirigido. |
 | `js/vistas/*.js` | Una vista por pantalla: cargan datos, arman el HTML y declaran sus acciones. |
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" fill="none" stroke="#2f3a4f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Ilustración propia: un puesto de feria con toldo, productos regionales y un mate -->
+  <circle cx="292" cy="58" r="30" fill="#f2d7a6" stroke="none"/>
+  <path d="M28 190c-6-30 8-52 30-58-2 24-12 44-30 58z" fill="#d6e3d8"/>
+  <path d="M28 190c8-18 16-30 26-40"/>
+  <path d="M330 196c8-26-2-48-22-58-2 22 6 44 22 58z" fill="#d6e3d8"/>
+  <path d="M330 196c-6-18-12-30-20-40"/>
+  <path d="M66 62h228l-14-22H80z" fill="#e7b9a5"/>
+  <path d="M66 62h38v34a19 19 0 0 1-38 0z" fill="#c2593a"/>
+  <path d="M104 62h38v34a19 19 0 0 1-38 0z" fill="#f7f3ea"/>
+  <path d="M142 62h38v34a19 19 0 0 1-38 0z" fill="#c2593a"/>
+  <path d="M180 62h38v34a19 19 0 0 1-38 0z" fill="#f7f3ea"/>
+  <path d="M218 62h38v34a19 19 0 0 1-38 0z" fill="#c2593a"/>
+  <path d="M256 62h38v34a19 19 0 0 1-38 0z" fill="#f7f3ea"/>
+  <path d="M78 115v105M282 115v105"/>
+  <rect x="64" y="166" width="232" height="54" rx="10" fill="#dce8ef"/>
+  <path d="M64 184h232"/>
+  <rect x="88" y="128" width="30" height="38" rx="7" fill="#f7f3ea"/>
+  <path d="M86 128h34"/>
+  <path d="M95 146h16"/>
+  <path d="M134 166l4-44h34l4 44z" fill="#f7f3ea"/>
+  <path d="M155 150c0-9 5-14 12-14 0 8-5 14-12 14z" fill="#4f7a5a"/>
+  <path d="M200 166c-12-4-16-16-12-28 2-6 8-10 14-10h12c6 0 12 4 14 10 4 12 0 24-12 28z" fill="#e39b7b"/>
+  <path d="M203 141v5M217 141v5"/>
+  <path d="M222 130l12-26"/>
+  <rect x="246" y="142" width="26" height="24" rx="5" fill="#f2d7a6"/>
+  <path d="M259 142c0-12-8-18-14-20M259 142c0-12 8-20 14-22"/>
+  <path d="M30 220h300"/>
+</svg>

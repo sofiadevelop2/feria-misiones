@@ -1,7 +1,9 @@
 // Vista del emprendedor: sus emprendimientos, productos, requisitos y postulaciones.
 
 import { api } from "../api.js";
+import { barraCupo, cabeceraFeria, cuadrosRequisitos, encabezadoVista, resumen } from "../componentes.js";
 import { icono } from "../iconos.js";
+import { sesion } from "../sesion.js";
 import {
   conectarAcciones,
   confirmar,
@@ -50,10 +52,10 @@ function yaSePostulo(emprendimiento, feria) {
 
 function camposEmprendimiento(e = {}) {
   return html`
-    <label>Nombre <input name="nombre" required minlength="3" value="${e.nombre ?? ""}"></label>
+    <label>Nombre del emprendimiento <input name="nombre" required minlength="3" value="${e.nombre ?? ""}"></label>
     <label>Rubro <input name="rubro" required minlength="3" placeholder="Yerba mate, artesanías, dulces…" value="${e.rubro ?? ""}"></label>
     <label>Localidad <input name="localidad" required minlength="3" placeholder="Oberá" value="${e.localidad ?? ""}"></label>
-    <label>Descripción <textarea name="descripcion" rows="2">${e.descripcion ?? ""}</textarea></label>
+    <label>Descripción <small>Opcional</small><textarea name="descripcion" rows="2">${e.descripcion ?? ""}</textarea></label>
   `;
 }
 
@@ -82,7 +84,7 @@ function plantillaRequisito(emprendimiento, requisito) {
       ${puedePresentar ? html`
         <form class="en-linea" data-accion="${accion}" data-emprendimiento="${emprendimiento.id}" data-requisito="${requisito.id}">
           <input name="comentario" placeholder="Comentario (opcional)" aria-label="Comentario">
-          <button class="boton boton--chico">${presentacion ? "Volver a presentar" : "Presentar"}</button>
+          <button class="boton boton--chico">${presentacion ? "Presentar nuevamente" : "Presentar"}</button>
         </form>` : ""}
     </li>
   `;
@@ -93,13 +95,13 @@ function plantillaProducto(emprendimiento, producto) {
   return html`
     <li class="fila">
       <span><strong>${producto.nombre}</strong>${producto.descripcion ? html` <span class="sutil">· ${producto.descripcion}</span>` : ""}</span>
-      <span>${formatearPrecio(producto.precio)}</span>
+      <span class="precio">${formatearPrecio(producto.precio)}</span>
       <details class="editar">
         <summary>Editar</summary>
         <form class="en-linea" data-accion="editarProducto" ${ids}>
           ${camposProducto(producto)}
           <button class="boton boton--chico boton--primario">Guardar</button>
-          <button type="button" class="boton boton--chico boton--peligro" data-accion="quitarProducto" ${ids}>Quitar</button>
+          <button type="button" class="boton boton--chico boton--peligro" data-accion="quitarProducto" ${ids}>Eliminar</button>
         </form>
       </details>
     </li>
@@ -109,26 +111,29 @@ function plantillaProducto(emprendimiento, producto) {
 function plantillaPostulacion(postulacion, ferias) {
   const feria = ferias.find((f) => f.id === postulacion.feria_id);
   return html`
-    <li class="fila">
-      <span>${feria?.nombre ?? `Feria ${postulacion.feria_id}`} · ${feria ? formatearFecha(feria.fecha) : ""}</span>
-      ${etiquetaEstado(postulacion.estado)}
-      ${POSTULACION_ACTIVA.has(postulacion.estado) ? html`
-        <button class="boton boton--chico boton--peligro" data-accion="darDeBaja" data-postulacion="${postulacion.id}">Darme de baja</button>` : ""}
+    <li class="fila postulacion postulacion--${postulacion.estado}">
+      <span>
+        <strong>${feria?.nombre ?? `Feria ${postulacion.feria_id}`}</strong>
+        ${feria ? html`<span class="sutil"> · ${formatearFecha(feria.fecha)}</span>` : ""}
+      </span>
+      <span class="acciones">
+        ${etiquetaEstado(postulacion.estado)}
+        ${POSTULACION_ACTIVA.has(postulacion.estado) ? html`
+          <button class="boton boton--chico boton--peligro" data-accion="darDeBaja" data-postulacion="${postulacion.id}">Dar de baja</button>` : ""}
+      </span>
     </li>
   `;
 }
 
 function plantillaEmprendimiento(emprendimiento, requisitos, ferias) {
-  const validados = cantidadValidados(emprendimiento);
-  const completo = validados === requisitos.length;
+  const completo = cantidadValidados(emprendimiento) === requisitos.length;
   return html`
     <article class="tarjeta">
       <header class="tarjeta__encabezado">
         <div>
           <h3>${emprendimiento.nombre}</h3>
-          <p class="meta">${emprendimiento.rubro}<span>${icono("ubicacion")} ${emprendimiento.localidad}</span></p>
+          <p class="meta"><span>${emprendimiento.rubro}</span><span>${icono("ubicacion")} ${emprendimiento.localidad}</span></p>
         </div>
-        <span class="etiqueta etiqueta--${completo ? "completo" : "incompleto"}">Requisitos ${validados}/${requisitos.length}</span>
       </header>
       ${emprendimiento.descripcion ? html`<p>${emprendimiento.descripcion}</p>` : ""}
       <details class="editar">
@@ -140,18 +145,20 @@ function plantillaEmprendimiento(emprendimiento, requisitos, ferias) {
       </details>
 
       <h4>Requisitos</h4>
-      ${completo ? "" : html`<p class="sutil">Para que aprueben tus postulaciones, el organizador tiene que validar todos.</p>`}
+      ${cuadrosRequisitos(requisitos, emprendimiento.presentaciones)}
+      ${completo ? "" : html`<p class="sutil">Para que se aprueben tus postulaciones, la organización debe validar todos los requisitos.</p>`}
       <ul class="lista">${requisitos.map((r) => plantillaRequisito(emprendimiento, r))}</ul>
 
       <h4>Productos</h4>
+      ${emprendimiento.productos.length ? "" : html`<p class="sutil">Todavía no cargaste productos.</p>`}
       <ul class="lista">${emprendimiento.productos.map((p) => plantillaProducto(emprendimiento, p))}</ul>
       <form class="en-linea" data-accion="agregarProducto" data-emprendimiento="${emprendimiento.id}">
         ${camposProducto()}
-        <button class="boton boton--chico">Agregar</button>
+        <button class="boton boton--chico">${icono("agregar")} Agregar producto</button>
       </form>
 
       ${emprendimiento.postulaciones.length ? html`
-        <h4>Mis postulaciones</h4>
+        <h4>Postulaciones</h4>
         <ul class="lista">${emprendimiento.postulaciones.map((p) => plantillaPostulacion(p, ferias))}</ul>` : ""}
     </article>
   `;
@@ -162,40 +169,50 @@ function plantillaFeria(feria, emprendimientos) {
   const sinEmprendimientos = emprendimientos.length === 0;
   return html`
     <article class="tarjeta feria">
-      <header class="tarjeta__encabezado"><h3>${feria.nombre}</h3>${etiquetaEstado(feria.estado)}</header>
-      <p class="meta"><span>${icono("ubicacion")} ${feria.lugar}</span><span>${icono("calendario")} ${formatearFecha(feria.fecha)}</span></p>
-      <p class="cupo">${icono("puestos")} Puestos ocupados: <strong>${feria.puestos_ocupados} / ${feria.cupo_puestos}</strong></p>
+      ${cabeceraFeria(feria)}
+      ${barraCupo(feria.puestos_ocupados, feria.cupo_puestos)}
       ${disponibles.length ? html`
         <form class="en-linea" data-accion="postular" data-feria="${feria.id}">
           <select name="emprendimiento" aria-label="Emprendimiento a postular">
             ${disponibles.map((e) => html`<option value="${e.id}">${e.nombre}</option>`)}
           </select>
-          <button class="boton boton--chico boton--primario">Postularme</button>
-        </form>` : html`<p class="sutil">${sinEmprendimientos ? "Registrá un emprendimiento para postularte." : "Ya te postulaste a esta feria."}</p>`}
+          <button class="boton boton--chico boton--primario">Postular</button>
+        </form>` : html`<p class="sutil">${sinEmprendimientos ? "Registrá un emprendimiento para postularte." : "Ya enviaste tu postulación a esta feria."}</p>`}
     </article>
   `;
 }
 
 function plantilla({ emprendimientos, requisitos, ferias }) {
   const abiertas = ferias.filter((f) => f.estado === "abierta");
+  const postulaciones = emprendimientos.flatMap((e) => e.postulaciones);
+  const activas = postulaciones.filter((p) => POSTULACION_ACTIVA.has(p.estado)).length;
+  const aprobadas = postulaciones.filter((p) => p.estado === "aprobada").length;
   return html`
+    ${encabezadoVista(`Hola, ${sesion.usuario().nombre}`, "Gestioná tus emprendimientos, la documentación y tus postulaciones a ferias.")}
+    ${resumen([
+      { rotulo: "Emprendimientos", valor: emprendimientos.length },
+      { rotulo: "Postulaciones activas", valor: activas, tono: "celeste" },
+      { rotulo: "Postulaciones aprobadas", valor: aprobadas, tono: "salvia" },
+      { rotulo: "Ferias abiertas", valor: abiertas.length, tono: "arena" },
+    ])}
+
     <section>
       <h2>Mis emprendimientos</h2>
-      ${emprendimientos.length ? "" : html`<p class="sutil">Todavía no registraste ningún emprendimiento.</p>`}
+      ${emprendimientos.length ? "" : html`<p class="sutil">Todavía no registraste emprendimientos. Empezá con el formulario de abajo.</p>`}
       <div class="grilla">${emprendimientos.map((e) => plantillaEmprendimiento(e, requisitos, ferias))}</div>
 
       <details class="tarjeta" ${emprendimientos.length ? "" : html`open`}>
-        <summary>${icono("agregar")} Registrar un emprendimiento</summary>
+        <summary>${icono("agregar")} Registrar emprendimiento</summary>
         <form data-accion="crearEmprendimiento" class="formulario">
           ${camposEmprendimiento()}
-          <button class="boton boton--primario">Registrar</button>
+          <button class="boton boton--primario">Registrar emprendimiento</button>
         </form>
       </details>
     </section>
 
     <section>
       <h2>Ferias con inscripción abierta</h2>
-      ${abiertas.length ? "" : html`<p class="sutil">No hay ferias abiertas por ahora.</p>`}
+      ${abiertas.length ? "" : html`<p class="sutil">Por el momento no hay ferias con inscripción abierta.</p>`}
       <div class="grilla">${abiertas.map((f) => plantillaFeria(f, emprendimientos))}</div>
     </section>
   `;
@@ -227,17 +244,17 @@ export function montarEmprendedor(contenedor) {
       editarProducto: ({ emprendimiento, producto }, formulario) =>
         intentar(() => api.emprendimientos.editarProducto(emprendimiento, producto, datosConDescripcion(formulario)), "Producto actualizado"),
       quitarProducto: async ({ emprendimiento, producto }) =>
-        (await confirmar("¿Quitar este producto?", "Quitar")) &&
-        intentar(() => api.emprendimientos.quitarProducto(emprendimiento, producto), "Producto quitado"),
+        (await confirmar("¿Eliminar este producto?", "Eliminar")) &&
+        intentar(() => api.emprendimientos.quitarProducto(emprendimiento, producto), "Producto eliminado"),
       presentar: ({ emprendimiento, requisito }, formulario) =>
         intentar(() => api.emprendimientos.presentarRequisito(emprendimiento, Number(requisito), datosDelFormulario(formulario).comentario || null), "Requisito presentado"),
       volverAPresentar: ({ emprendimiento, requisito }, formulario) =>
-        intentar(() => api.emprendimientos.volverAPresentar(emprendimiento, Number(requisito), datosDelFormulario(formulario).comentario || null), "Requisito presentado de nuevo"),
+        intentar(() => api.emprendimientos.volverAPresentar(emprendimiento, Number(requisito), datosDelFormulario(formulario).comentario || null), "Requisito presentado nuevamente"),
       postular: ({ feria }, formulario) =>
-        intentar(() => api.ferias.postular(feria, Number(datosDelFormulario(formulario).emprendimiento)), "Postulación enviada: queda pendiente de aprobación"),
+        intentar(() => api.ferias.postular(feria, Number(datosDelFormulario(formulario).emprendimiento)), "Postulación enviada. Queda pendiente de aprobación."),
       darDeBaja: async ({ postulacion }) =>
-        (await confirmar("¿Seguro que querés darte de baja de esta feria?", "Darme de baja")) &&
-        intentar(() => api.postulaciones.darDeBaja(postulacion), "Te diste de baja"),
+        (await confirmar("¿Dar de baja tu postulación? No vas a poder volver a postularte a esta feria.", "Dar de baja")) &&
+        intentar(() => api.postulaciones.darDeBaja(postulacion), "Postulación dada de baja"),
     },
     refrescar,
   );

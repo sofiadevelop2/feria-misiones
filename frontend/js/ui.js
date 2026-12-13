@@ -49,7 +49,7 @@ export async function intentar(accion, mensajeExito) {
     if (mensajeExito) avisar(mensajeExito, "ok");
     return resultado;
   } catch (error) {
-    avisar(error instanceof ErrorApi ? error.message : "No se pudo conectar con el servidor");
+    avisar(error instanceof ErrorApi ? error.message : "No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.");
     return undefined;
   }
 }

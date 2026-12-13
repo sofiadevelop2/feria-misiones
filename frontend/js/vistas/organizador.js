@@ -1,6 +1,7 @@
 // Vista del organizador: revisar requisitos, gestionar sus ferias y el catálogo de requisitos.
 
 import { api } from "../api.js";
+import { barraCupo, cabeceraFeria, cuadrosRequisitos, encabezadoVista } from "../componentes.js";
 import { icono } from "../iconos.js";
 import {
   avisar,
@@ -8,7 +9,6 @@ import {
   confirmar,
   datosDelFormulario,
   etiquetaEstado,
-  formatearFecha,
   html,
   intentar,
   renderizar,
@@ -16,16 +16,16 @@ import {
 import { sesion } from "../sesion.js";
 
 const PESTANIAS = [
-  { id: "revisar", titulo: "Revisar requisitos" },
+  { id: "revisar", titulo: "Revisión" },
   { id: "ferias", titulo: "Mis ferias" },
-  { id: "requisitos", titulo: "Catálogo de requisitos" },
+  { id: "requisitos", titulo: "Catálogo" },
 ];
 const FILTROS_REVISION = [
-  { id: "por_revisar", titulo: "Con requisitos por revisar" },
+  { id: "por_revisar", titulo: "Por revisar" },
   { id: "todos", titulo: "Todos" },
 ];
 const MENSAJE_SIN_RESULTADOS = {
-  por_revisar: "Ningún emprendimiento tiene requisitos esperando revisión. Tocá «Todos» para verlos a todos.",
+  por_revisar: "No hay requisitos pendientes de revisión. Elegí «Todos» para ver cada emprendimiento.",
   todos: "Todavía no hay emprendimientos registrados.",
 };
 
@@ -59,7 +59,7 @@ function plantillaPresentacion(emprendimiento, presentacion, requisitos) {
         <div class="acciones">
           <button class="boton boton--chico boton--primario" data-accion="validarRequisito" ${ids}>Validar</button>
           <form class="en-linea" data-accion="observarRequisito" ${ids}>
-            <input name="motivo" placeholder="Qué hay que corregir" required minlength="5" aria-label="Motivo de la observación">
+            <input name="motivo" placeholder="Motivo de la observación" required minlength="5" aria-label="Motivo de la observación">
             <button class="boton boton--chico">Observar</button>
           </form>
         </div>` : ""}
@@ -68,7 +68,6 @@ function plantillaPresentacion(emprendimiento, presentacion, requisitos) {
 }
 
 function plantillaRevision({ emprendimientos, requisitos, filtro }) {
-  const validados = (e) => e.presentaciones.filter((p) => p.estado === "validado").length;
   const sinPresentar = (e) => requisitos.filter((r) => !e.presentaciones.some((p) => p.requisito_id === r.id));
   return html`
     <div class="filtros" role="group" aria-label="Filtrar emprendimientos">
@@ -80,11 +79,9 @@ function plantillaRevision({ emprendimientos, requisitos, filtro }) {
       ${emprendimientos.map((e) => html`
         <article class="tarjeta">
           <header class="tarjeta__encabezado">
-            <div><h3>${e.nombre}</h3><p class="meta">${e.rubro}<span>${icono("ubicacion")} ${e.localidad}</span></p></div>
-            <span class="etiqueta etiqueta--${validados(e) === requisitos.length ? "completo" : "incompleto"}">
-              Requisitos ${validados(e)}/${requisitos.length}
-            </span>
+            <div><h3>${e.nombre}</h3><p class="meta"><span>${e.rubro}</span><span>${icono("ubicacion")} ${e.localidad}</span></p></div>
           </header>
+          ${cuadrosRequisitos(requisitos, e.presentaciones)}
           <ul class="lista">${e.presentaciones.map((p) => plantillaPresentacion(e, p, requisitos))}</ul>
           ${sinPresentar(e).length ? html`<p class="sutil">Sin presentar: ${sinPresentar(e).map((r) => r.nombre).join(", ")}</p>` : ""}
         </article>`)}
@@ -109,7 +106,7 @@ function camposFeria(f = {}) {
     <label>Nombre <input name="nombre" required minlength="3" value="${f.nombre ?? ""}"></label>
     <label>Lugar <input name="lugar" required minlength="3" placeholder="Costanera de Posadas" value="${f.lugar ?? ""}"></label>
     <label>Fecha <input name="fecha" type="date" required value="${f.fecha ?? ""}"></label>
-    <label>Cupo de puestos <input name="cupo_puestos" type="number" min="1" required value="${f.cupo_puestos ?? ""}"></label>
+    <label>Cantidad de puestos <input name="cupo_puestos" type="number" min="1" required value="${f.cupo_puestos ?? ""}"></label>
   `;
 }
 
@@ -119,7 +116,7 @@ function botonesPostulacion(postulacion, feria) {
     html`<button class="boton boton--chico ${estilo}" data-accion="${accion}" data-postulacion="${postulacion.id}">${texto}</button>`;
   const porEstado = {
     pendiente: [boton("aprobarPostulacion", "Aprobar", "boton--primario"), boton("rechazarPostulacion", "Rechazar", "boton--peligro")],
-    en_espera: [boton("aprobarPostulacion", "Aprobar si hay lugar", "boton--primario"), boton("bajaPostulacion", "Dar de baja", "boton--peligro")],
+    en_espera: [boton("aprobarPostulacion", "Aprobar", "boton--primario"), boton("bajaPostulacion", "Dar de baja", "boton--peligro")],
     aprobada: [boton("bajaPostulacion", "Dar de baja", "boton--peligro")],
   };
   return porEstado[postulacion.estado] ?? [];
@@ -130,21 +127,16 @@ function plantillaFeria(feria, emprendimientos, estadoPostulacion) {
   const editable = feria.estado !== "cancelada";
   return html`
     <article class="tarjeta">
-      <header class="tarjeta__encabezado">
-        <h3>${feria.nombre}</h3>
-        ${etiquetaEstado(feria.estado)}
-      </header>
-      <p class="meta"><span>${icono("ubicacion")} ${feria.lugar}</span><span>${icono("calendario")} ${formatearFecha(feria.fecha)}</span></p>
-      <p class="cupo">${icono("puestos")} Puestos ocupados: <strong>${feria.puestos_ocupados} / ${feria.cupo_puestos}</strong></p>
+      ${cabeceraFeria(feria)}
+      ${barraCupo(feria.puestos_ocupados, feria.cupo_puestos)}
 
-      <h4>Postulaciones, por orden de llegada</h4>
+      <h4>Postulaciones por orden de llegada</h4>
       ${feria.postulaciones.length ? "" : html`<p class="sutil">No hay postulaciones${estadoPostulacion ? " en este estado" : ""}.</p>`}
       <ul class="lista">
-        ${feria.postulaciones.map((p) => html`
-          <li class="fila">
-            <span>${nombre(p.emprendimiento_id)}</span>
-            ${etiquetaEstado(p.estado)}
-            <span class="acciones">${botonesPostulacion(p, feria)}</span>
+        ${feria.postulaciones.map((p, i) => html`
+          <li class="fila postulacion postulacion--${p.estado}">
+            <span class="postulacion__nombre"><span class="postulacion__orden">${i + 1}</span>${nombre(p.emprendimiento_id)}</span>
+            <span class="acciones">${etiquetaEstado(p.estado)}${botonesPostulacion(p, feria)}</span>
           </li>`)}
       </ul>
 
@@ -168,14 +160,14 @@ function plantillaFerias({ ferias, emprendimientos, estadoPostulacion }) {
   const filtros = [{ id: "", titulo: "Todas" }, ...ESTADOS_POSTULACION.map((e) => ({ id: e, titulo: null }))];
   return html`
     <details class="tarjeta" ${ferias.length ? "" : html`open`}>
-      <summary>${icono("agregar")} Crear una feria</summary>
+      <summary>${icono("agregar")} Nueva feria</summary>
       <form data-accion="crearFeria" class="formulario">
         ${camposFeria()}
         <button class="boton boton--primario">Crear feria</button>
       </form>
     </details>
     <div class="filtros" role="group" aria-label="Filtrar postulaciones por estado">
-      <span class="sutil">Ver postulaciones:</span>
+      <span class="sutil">Filtrar postulaciones:</span>
       ${filtros.map((f) => html`
         <button class="boton boton--chico ${f.id === (estadoPostulacion ?? "") ? "boton--activo" : ""}" data-accion="filtrarPostulaciones" data-estado="${f.id}">
           ${f.titulo ?? etiquetaEstado(f.id)}
@@ -190,7 +182,7 @@ function plantillaFerias({ ferias, emprendimientos, estadoPostulacion }) {
 function camposRequisito(r = {}) {
   return html`
     <label>Nombre <input name="nombre" required minlength="3" placeholder="Carnet de manipulación de alimentos" value="${r.nombre ?? ""}"></label>
-    <label>Descripción <input name="descripcion" value="${r.descripcion ?? ""}"></label>
+    <label>Descripción <small>Opcional</small><input name="descripcion" value="${r.descripcion ?? ""}"></label>
   `;
 }
 
@@ -199,7 +191,7 @@ function plantillaRequisitos(requisitos) {
     <div class="grilla">
       <article class="tarjeta">
         <h3>Requisitos para participar</h3>
-        <p class="sutil">Para aprobar una postulación, el emprendimiento tiene que tener todos validados.</p>
+        <p class="sutil">Para aprobar una postulación, el emprendimiento debe tener todos estos requisitos validados.</p>
         ${requisitos.length ? "" : html`<p class="sutil">Todavía no hay requisitos cargados.</p>`}
         <ul class="lista">
           ${requisitos.map((r) => html`
@@ -211,7 +203,7 @@ function plantillaRequisitos(requisitos) {
                   ${camposRequisito(r)}
                   <div class="acciones">
                     <button class="boton boton--chico boton--primario">Guardar</button>
-                    <button type="button" class="boton boton--chico boton--peligro" data-accion="eliminarRequisito" data-requisito="${r.id}">Borrar</button>
+                    <button type="button" class="boton boton--chico boton--peligro" data-accion="eliminarRequisito" data-requisito="${r.id}">Eliminar</button>
                   </div>
                 </form>
               </details>
@@ -237,6 +229,7 @@ const CARGAR_PESTANIA = {
 
 function plantillaPestanias(activa) {
   return html`
+    ${encabezadoVista("Panel de organización", "Revisá la documentación de los emprendimientos y gestioná tus ferias.")}
     <nav class="pestanias" aria-label="Secciones">
       ${PESTANIAS.map((p) => html`
         <a href="#/organizador/${p.id}" class="pestania ${p.id === activa ? "pestania--activa" : ""}"
@@ -284,10 +277,10 @@ export function montarOrganizador(contenedor, pestania = "revisar") {
       editarFeria: ({ feria }, formulario) =>
         intentar(() => api.ferias.editar(feria, datosFeria(formulario)), "Feria actualizada"),
       cerrarFeria: async ({ feria }) =>
-        (await confirmar("¿Cerrar la inscripción? Ya no se van a poder postular.", "Cerrar inscripción")) &&
+        (await confirmar("¿Cerrar la inscripción? La feria dejará de recibir postulaciones.", "Cerrar inscripción")) &&
         intentar(() => api.ferias.cerrar(feria), "Inscripción cerrada"),
       cancelarFeria: async ({ feria }) =>
-        (await confirmar("¿Cancelar la feria? No se puede deshacer.", "Cancelar feria")) &&
+        (await confirmar("¿Cancelar la feria? Esta acción no se puede deshacer.", "Cancelar feria")) &&
         intentar(() => api.ferias.cancelar(feria), "Feria cancelada"),
 
       // Postulaciones
@@ -295,7 +288,7 @@ export function montarOrganizador(contenedor, pestania = "revisar") {
         const resultado = await intentar(() => api.postulaciones.aprobar(postulacion));
         if (!resultado) return;
         const aprobada = resultado.estado === "aprobada";
-        avisar(aprobada ? "Postulación aprobada" : "Sin cupo: quedó en lista de espera", aprobada ? "ok" : "info");
+        avisar(aprobada ? "Postulación aprobada" : "No hay cupo disponible. La postulación pasó a lista de espera.", aprobada ? "ok" : "info");
       },
       rechazarPostulacion: ({ postulacion }) =>
         intentar(() => api.postulaciones.rechazar(postulacion), "Postulación rechazada"),
@@ -303,7 +296,7 @@ export function montarOrganizador(contenedor, pestania = "revisar") {
         if (!(await confirmar("¿Dar de baja esta postulación?", "Dar de baja"))) return false;
         const resultado = await intentar(() => api.postulaciones.darDeBaja(postulacion));
         if (resultado) {
-          avisar(resultado.promovida_desde_lista_de_espera ? "Baja registrada: subió el primero de la lista de espera" : "Baja registrada", "ok");
+          avisar(resultado.promovida_desde_lista_de_espera ? "Baja registrada. Se aprobó la primera postulación de la lista de espera." : "Baja registrada", "ok");
         }
       },
 
@@ -312,7 +305,7 @@ export function montarOrganizador(contenedor, pestania = "revisar") {
       editarRequisito: ({ requisito }, formulario) =>
         intentar(() => api.requisitos.editar(requisito, datosRequisito(formulario)), "Requisito actualizado"),
       eliminarRequisito: async ({ requisito }) =>
-        (await confirmar("¿Borrar este requisito del catálogo?", "Borrar")) && intentar(() => api.requisitos.eliminar(requisito), "Requisito borrado"),
+        (await confirmar("¿Eliminar este requisito del catálogo?", "Eliminar")) && intentar(() => api.requisitos.eliminar(requisito), "Requisito eliminado"),
     },
     refrescar,
   );
