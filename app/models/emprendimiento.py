@@ -8,7 +8,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 from app.dominio.errores import (
     ConflictoError,
-    PermisoDenegadoError,
     RecursoNoEncontradoError,
     ReglaDeNegocioVioladaError,
 )
@@ -48,7 +47,9 @@ class Emprendimiento(Base):
 
     def verificar_que_pertenece_a(self, usuario_id: int) -> None:
         if not self.pertenece_a(usuario_id):
-            raise PermisoDenegadoError("Este emprendimiento no es tuyo")
+            # 404 y no 403: para quien no es el dueño, el recurso no existe.
+            # Mismo mensaje que el repositorio, así no se puede averiguar qué ids existen.
+            raise RecursoNoEncontradoError(f"El emprendimiento con id {self.id} no existe")
 
     def requisitos_sin_validar(self, catalogo: Iterable[Requisito]) -> list[Requisito]:
         """Requisitos del catálogo que este emprendimiento todavía no tiene validados."""

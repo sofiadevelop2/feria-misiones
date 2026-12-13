@@ -20,8 +20,8 @@ Todos se recorren de punta a punta con `python scripts/verificar_flujo.py` contr
 ## Roles y pertenencia (SRS 2.1)
 
 - Además del rol, cada ruta verifica que el recurso **pertenezca** a quien lo pide:
-  - un emprendedor solo ve y modifica **sus** emprendimientos, productos y postulaciones (403 si no);
-  - un organizador solo gestiona **sus** ferias y sus postulaciones (403 si no).
+  - un emprendedor solo ve y modifica **sus** emprendimientos, productos y postulaciones (si no, 404: un recurso ajeno, para él, no existe);
+  - un organizador solo gestiona **sus** ferias y sus postulaciones (404 si no, por el mismo motivo).
 - El organizador no puede crear emprendimientos ni postularse; el emprendedor no puede tocar ferias, validar requisitos ni aprobar postulaciones (`SoloOrganizador` y `SoloEmprendedor`).
 - Un usuario con `activo = false` no puede iniciar sesión y su token deja de servir.
 

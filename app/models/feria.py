@@ -5,7 +5,11 @@ from sqlalchemy import Date, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.dominio.errores import ConflictoError, PermisoDenegadoError, ReglaDeNegocioVioladaError
+from app.dominio.errores import (
+    ConflictoError,
+    RecursoNoEncontradoError,
+    ReglaDeNegocioVioladaError,
+)
 from app.models.enums import EstadoFeria, EstadoParticipacion, columna_enum
 from app.models.participacion import Participacion
 
@@ -64,7 +68,8 @@ class Feria(Base):
 
     def verificar_organizador(self, usuario_id: int) -> None:
         if not self.es_organizada_por(usuario_id):
-            raise PermisoDenegadoError("Solo el organizador de esta feria puede hacer esto")
+            # 404 y no 403: una feria de otro organizador, para este, no existe
+            raise RecursoNoEncontradoError(f"La feria con id {self.id} no existe")
 
     def lista_de_espera(self) -> list[Participacion]:
         """Postulaciones en espera, de la más antigua a la más nueva."""

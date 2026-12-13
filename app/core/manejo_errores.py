@@ -22,7 +22,7 @@ CODIGO_POR_ERROR: dict[type[DominioError], int] = {
     ConflictoError: status.HTTP_409_CONFLICT,
     NoAutenticadoError: status.HTTP_401_UNAUTHORIZED,
     PermisoDenegadoError: status.HTTP_403_FORBIDDEN,
-    ReglaDeNegocioVioladaError: status.HTTP_409_CONFLICT,
+    ReglaDeNegocioVioladaError: status.HTTP_400_BAD_REQUEST,
 }
 
 

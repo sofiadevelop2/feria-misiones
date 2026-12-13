@@ -15,11 +15,11 @@ class DominioError(Exception):
 
 
 class RecursoNoEncontradoError(DominioError):
-    """El recurso pedido no existe (404)."""
+    """El recurso pedido no existe, o es de otro usuario (404)."""
 
 
 class ConflictoError(DominioError):
-    """El recurso ya existe o choca con otro (409)."""
+    """El recurso ya existe: un duplicado (409)."""
 
 
 class NoAutenticadoError(DominioError):
@@ -27,8 +27,8 @@ class NoAutenticadoError(DominioError):
 
 
 class PermisoDenegadoError(DominioError):
-    """El usuario no tiene permiso para esta acción (403)."""
+    """El rol del usuario no le permite esta acción, o su cuenta está desactivada (403)."""
 
 
 class ReglaDeNegocioVioladaError(DominioError):
-    """La acción no está permitida por una regla del negocio (409)."""
+    """La acción no está permitida por una regla del negocio (400)."""

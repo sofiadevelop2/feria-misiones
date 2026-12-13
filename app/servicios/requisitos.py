@@ -2,7 +2,7 @@
 
 import logging
 
-from app.dominio.errores import ConflictoError
+from app.dominio.errores import ConflictoError, ReglaDeNegocioVioladaError
 from app.models import Requisito
 from app.repositorios.requisitos import RepositorioRequisitos
 from app.schemas.requisito import RequisitoEntrada
@@ -34,7 +34,7 @@ class ServicioRequisitos:
         """Solo se borra si nadie lo presentó: así no se pierde el historial de presentaciones."""
         requisito = self._requisitos.obtener(requisito_id)
         if requisito.fue_presentado:
-            raise ConflictoError(
+            raise ReglaDeNegocioVioladaError(
                 f"No se puede borrar '{requisito.nombre}': ya hay emprendimientos que lo "
                 "presentaron"
             )

@@ -245,27 +245,27 @@ def emprendimiento_listo(
 def verificar_permisos(api: ClienteAPI, v: Verificador, org: str, ajeno: str, eid: int) -> None:
     v.titulo("Permisos y pertenencia")
     v.chequear(
-        "Otro emprendedor no puede ver un emprendimiento ajeno → 403",
+        "Otro emprendedor no puede ver un emprendimiento ajeno → 404 (para él no existe)",
         api.pedir("GET", f"/emprendimientos/{eid}", ajeno),
-        403,
+        404,
     )
     v.chequear(
-        "Ni editarlo → 403",
+        "Ni editarlo → 404",
         api.pedir(
             "PUT",
             f"/emprendimientos/{eid}",
             ajeno,
             {"nombre": "Robado", "rubro": "Yerba", "localidad": "Posadas"},
         ),
-        403,
+        404,
     )
     v.chequear(
-        "Un emprendedor no puede crear ferias → 403",
+        "Un emprendedor no puede crear ferias (rol equivocado) → 403",
         api.pedir("POST", "/ferias", ajeno, DATOS_FERIA),
         403,
     )
     v.chequear(
-        "Un organizador no puede crear emprendimientos → 403",
+        "Un organizador no puede crear emprendimientos (rol equivocado) → 403",
         api.pedir("POST", "/emprendimientos", org, {"nombre": "X", "rubro": "Y"}),
         403,
     )
@@ -290,14 +290,14 @@ def verificar_aprobacion_exige_requisitos(
         lambda p: p["estado"] == "pendiente",
     )["id"]
     v.chequear(
-        "No puede postularse dos veces a la misma feria → 409",
+        "No puede postularse dos veces a la misma feria (duplicado) → 409",
         api.pedir("POST", ruta_postulaciones, ana, {"emprendimiento_id": eid_ana}),
         409,
     )
     v.chequear(
-        "Aprobar sin los requisitos validados → 409",
+        "Aprobar sin los requisitos validados (regla de negocio) → 400",
         api.pedir("POST", f"/postulaciones/{pendiente}/aprobar", org),
-        409,
+        400,
     )
     return f"/ferias/{feria['id']}", pendiente
 

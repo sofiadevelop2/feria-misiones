@@ -88,7 +88,7 @@ rechazada
 `core/manejo_errores.py` usa un diccionario `error → código HTTP`. Para agregar un tipo de error nuevo se agrega una línea en el diccionario, sin modificar la función que maneja los errores.
 
 ### DIP · Inversión de dependencias
-El dominio no depende del framework: las entidades lanzan `ReglaDeNegocioVioladaError`, no `HTTPException`. Solo `core/manejo_errores.py` sabe que eso se traduce en un 409. Por eso las reglas de negocio se pueden testear sin levantar el servidor.
+El dominio no depende del framework: las entidades lanzan `ReglaDeNegocioVioladaError`, no `HTTPException`. Solo `core/manejo_errores.py` sabe que eso se traduce en un 400. Por eso las reglas de negocio se pueden testear sin levantar el servidor.
 
 Lo mismo pasa con los repositorios: `ServicioAutenticacion` recibe un `RepositorioUsuarios` (un *contrato*, definido con `Protocol`), no una sesión de SQLAlchemy. En producción se le pasa `RepositorioUsuariosSQL`; en los tests, `RepositorioUsuariosEnMemoria`. El servicio no se entera de la diferencia.
 
@@ -99,6 +99,19 @@ Lo mismo pasa con los repositorios: `ServicioAutenticacion` recibe un `Repositor
 - Login fallido: el **mismo mensaje** si el email no existe o la contraseña es incorrecta, para no revelar qué emails están registrados.
 - **Rate limiting** de 5 pedidos por minuto por IP en `/auth/login` y `/auth/registro` (responde 429).
 - Los permisos por rol se verifican con una dependencia reutilizable (`SoloOrganizador`, `SoloEmprendedor`), no repitiendo `if` en cada ruta.
+- **Un recurso ajeno responde 404, no 403.** Si Ana pide el emprendimiento de Beto, la API contesta lo mismo que si ese id no existiera. Así nadie puede recorrer ids para averiguar qué existe.
+
+### Códigos de respuesta
+| Código | Cuándo | Error de dominio |
+|---|---|---|
+| 400 | La acción va contra una regla del negocio (aprobar sin requisitos, cupo lleno, feria cerrada) | `ReglaDeNegocioVioladaError` |
+| 401 | Falta el token, es inválido, o el email/contraseña no coinciden | `NoAutenticadoError` |
+| 403 | El rol no permite la acción (un emprendedor crea una feria), o la cuenta está desactivada | `PermisoDenegadoError` |
+| 404 | El recurso no existe, **o es de otro usuario** | `RecursoNoEncontradoError` |
+| 409 | El dato ya existe: email repetido, postularse dos veces, requisito con el mismo nombre | `ConflictoError` |
+| 422 | El pedido tiene mal la forma (falta un campo, tipo equivocado): lo responde Pydantic solo | — |
+
+Regla para recordar: **422 es forma, 400 es negocio, 409 es duplicado.**
 
 ### DRY · No repetirse
 `repositorios/base.py` tiene, una sola vez, lo que todos los repositorios necesitan: `obtener` (con 404 automático), `agregar` y `guardar`. Cada repositorio concreto solo agrega sus consultas propias.
@@ -137,7 +150,7 @@ Los mismos principios que en el backend, en chico:
 
 - **Anti XSS:** todo el HTML se arma con la plantilla `` html`...` `` de `ui.js`, que **escapa cada valor** automáticamente. Si alguien se registra con el nombre `<script>alert(1)</script>`, se muestra como texto y no se ejecuta.
 - **Delegación de eventos:** los botones y formularios tienen `data-accion="aprobar"` y cada vista declara un objeto `{ aprobar: ..., rechazar: ... }`. Un solo listener por vista en lugar de uno por botón, y sin cadenas de `if`.
-- **Las reglas siguen en el backend.** El front solo oculta botones que no corresponden (por comodidad), pero la API valida todo: si se fuerza un pedido, responde 403/409 y el front muestra el mensaje en un aviso.
+- **Las reglas siguen en el backend.** El front solo oculta botones que no corresponden (por comodidad), pero la API valida todo: si se fuerza un pedido, responde 400/403/404/409 y el front muestra el mensaje en un aviso.
 - **La seguridad del rol no depende del front:** ocultar la pantalla de organizador es solo UX; los permisos reales los chequea la API con `SoloOrganizador`.
 - **Rate limiting detrás de nginx:** nginx reemplaza `X-Forwarded-For` con la IP real del cliente y uvicorn corre con `--proxy-headers`, así el límite de 5 intentos por minuto cuenta **por persona** y no por nginx. Se reemplaza (no se agrega) para que un cliente no pueda inventarse otra IP.
 - **Token en `localStorage`:** es lo más simple para un MVP. La alternativa más segura (cookie `HttpOnly`) queda como mejora futura; el riesgo de XSS se mitiga con el escapado de todo el HTML.

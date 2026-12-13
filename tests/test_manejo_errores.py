@@ -30,7 +30,7 @@ def crear_cliente(error: Exception) -> TestClient:
         (RecursoNoEncontradoError("no existe"), status.HTTP_404_NOT_FOUND),
         (ConflictoError("ya existe"), status.HTTP_409_CONFLICT),
         (PermisoDenegadoError("no podés"), status.HTTP_403_FORBIDDEN),
-        (ReglaDeNegocioVioladaError("no se permite"), status.HTTP_409_CONFLICT),
+        (ReglaDeNegocioVioladaError("no se permite"), status.HTTP_400_BAD_REQUEST),
     ],
 )
 def test_error_de_dominio_se_traduce_a_su_codigo(error, codigo_esperado):

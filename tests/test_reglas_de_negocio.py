@@ -82,6 +82,23 @@ def test_solo_se_vuelve_a_presentar_un_requisito_observado():
         emprendimiento.volver_a_presentar_requisito(MONOTRIBUTO.id, "otra vez")
 
 
+# ---------- Pertenencia: un recurso ajeno "no existe" (404, no 403) ----------
+
+
+def test_un_emprendimiento_ajeno_se_trata_como_inexistente():
+    emprendimiento = crear_emprendimiento(1)
+
+    with pytest.raises(RecursoNoEncontradoError, match="no existe"):
+        emprendimiento.verificar_que_pertenece_a(usuario_id=2)
+
+
+def test_una_feria_de_otro_organizador_se_trata_como_inexistente():
+    feria = crear_feria()
+
+    with pytest.raises(RecursoNoEncontradoError, match="no existe"):
+        feria.verificar_organizador(usuario_id=99)
+
+
 # ---------- Productos (RF-02) ----------
 
 
