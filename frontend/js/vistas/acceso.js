@@ -8,13 +8,14 @@ function plantilla() {
   return html`
     <section class="acceso">
       <div class="acceso__presentacion">
-        <h1>FeriaMisiones</h1>
-        <p>La inscripción a ferias de emprendedores, sin planillas ni grupos de WhatsApp.</p>
+        <p class="acceso__antetitulo">Ferias de emprendedores de Misiones</p>
+        <h1>Inscribite a las ferias en un solo lugar</h1>
+        <p>Registrá tu emprendimiento, presentá la documentación y seguí el estado de cada postulación, sin planillas ni grupos de mensajería.</p>
         <ol class="pasos">
-          <li>Registrá tu emprendimiento</li>
-          <li>Presentá los requisitos</li>
-          <li>Esperá la evaluación</li>
-          <li>Postulate a las ferias</li>
+          <li><span><strong>Registrá tu emprendimiento</strong> con sus productos.</span></li>
+          <li><span><strong>Presentá los requisitos</strong> que pide la organización.</span></li>
+          <li><span><strong>Postulate a una feria</strong> con inscripción abierta.</span></li>
+          <li><span><strong>Seguí el estado</strong> de tu postulación: aprobada o en lista de espera.</span></li>
         </ol>
       </div>
 
@@ -27,7 +28,7 @@ function plantilla() {
         </form>
 
         <form class="tarjeta" data-accion="registrarse">
-          <h2>¿Sos emprendedor? Registrate</h2>
+          <h2>Crear una cuenta de emprendedor</h2>
           <label>Nombre <input name="nombre" required minlength="2"></label>
           <label>Email <input name="email" type="email" required autocomplete="email"></label>
           <label>Contraseña <small>(mínimo 8 caracteres)</small>
@@ -64,7 +65,7 @@ export function montarAcceso(contenedor) {
         const datos = datosDelFormulario(formulario);
         const creado = await intentar(() => api.auth.registrar(datos));
         if (creado) {
-          avisar("¡Cuenta creada! Entrando…", "ok");
+          avisar("Cuenta creada. Ingresando…", "ok");
           await entrar(datos.email, datos.password);
         }
         return false;

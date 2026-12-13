@@ -54,6 +54,21 @@ export async function intentar(accion, mensajeExito) {
   }
 }
 
+// ---------- Confirmación ----------
+
+// Reemplaza al confirm() del navegador por un <dialog> con el estilo del sistema.
+// Devuelve una promesa: true si la persona confirma, false si cancela.
+export function confirmar(mensaje, textoConfirmar = "Confirmar") {
+  const dialogo = document.getElementById("confirmacion");
+  dialogo.querySelector("[data-mensaje]").textContent = mensaje;
+  dialogo.querySelector("[value=si]").textContent = textoConfirmar;
+  dialogo.returnValue = "";
+  dialogo.showModal();
+  return new Promise((resolver) => {
+    dialogo.addEventListener("close", () => resolver(dialogo.returnValue === "si"), { once: true });
+  });
+}
+
 // ---------- Formularios ----------
 
 export function datosDelFormulario(formulario) {

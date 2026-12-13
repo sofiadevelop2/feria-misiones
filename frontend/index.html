@@ -3,20 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inscripción a ferias de emprendedores de Misiones.">
+  <meta name="theme-color" content="#1f6b3a">
   <title>FeriaMisiones</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
   <header class="barra">
-    <a class="barra__marca" href="#/inicio">🌿 FeriaMisiones</a>
-    <div class="barra__usuario" id="usuario" hidden>
-      <span id="usuario-nombre"></span>
-      <span class="etiqueta" id="usuario-rol"></span>
-      <button class="boton boton--chico" id="cerrar-sesion">Salir</button>
+    <div class="barra__contenido">
+      <a class="barra__marca" href="#/inicio" aria-label="FeriaMisiones, ir al inicio">
+        <img src="img/logo.svg" alt="" width="28" height="28">
+        <span>FeriaMisiones</span>
+      </a>
+      <div class="barra__usuario" id="usuario" hidden>
+        <span class="barra__nombre" id="usuario-nombre"></span>
+        <span class="etiqueta etiqueta--rol" id="usuario-rol"></span>
+        <button class="boton boton--chico" id="cerrar-sesion">Cerrar sesión</button>
+      </div>
     </div>
   </header>
 
   <main id="app" class="contenido"></main>
+
+  <dialog id="confirmacion" class="dialogo" aria-labelledby="confirmacion-mensaje">
+    <form method="dialog">
+      <p id="confirmacion-mensaje" data-mensaje></p>
+      <div class="dialogo__acciones">
+        <button class="boton" value="no">Volver</button>
+        <button class="boton boton--peligro-lleno" value="si">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 

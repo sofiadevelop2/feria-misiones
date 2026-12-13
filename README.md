@@ -1,4 +1,4 @@
-# FeriaMisiones 🧉
+# FeriaMisiones
 
 API REST (con una interfaz web simple) para gestionar **ferias de emprendedores de Misiones**. Los organizadores publican ferias con un cupo de puestos y arman el catálogo de requisitos; los emprendedores registran su emprendimiento y sus productos, presentan los requisitos y se postulan a las ferias. El organizador aprueba una postulación solo si el emprendimiento tiene todos los requisitos validados; si no hay cupo, queda en lista de espera.
 
@@ -16,7 +16,7 @@ Esto levanta, en orden:
 1. **db**: PostgreSQL 16.
 2. **migracion**: aplica las migraciones de Alembic (`alembic upgrade head`) y termina.
 3. **api**: la API en http://localhost:8000. La documentación está en http://localhost:8000/docs.
-4. **front**: la interfaz web en **http://localhost:8080** 👈 entrá por acá.
+4. **front**: la interfaz web en **http://localhost:8080** (entrá por acá).
 
 Para comprobar que todo anda: http://localhost:8000/salud debe responder `{"api": "ok", "base_de_datos": "ok"}`.
 
@@ -156,11 +156,13 @@ scripts/                # verificación de punta a punta del flujo (la corrés v
 docs/                   # DER y arquitectura
 frontend/               # interfaz web (HTML + JS sin frameworks) + nginx
   index.html
-  css/estilos.css
+  css/estilos.css       # variables de diseño (colores, radios) y componentes
+  img/logo.svg          # logo y favicon
   js/app.js             # enrutador: decide qué vista mostrar según #/ruta
   js/api.js             # único módulo que hace fetch
   js/sesion.js          # único módulo que usa localStorage (token)
-  js/ui.js              # HTML seguro (anti XSS), avisos, acciones
+  js/ui.js              # HTML seguro (anti XSS), avisos, confirmaciones, acciones
+  js/iconos.js          # íconos SVG (en lugar de emojis)
   js/vistas/            # acceso, emprendedor, organizador
   nginx.conf            # sirve el front y reenvía /api a la API
 pyproject.toml          # configuración de ruff y pytest

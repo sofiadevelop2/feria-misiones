@@ -48,12 +48,12 @@ Cada módulo tiene un solo motivo para cambiar:
 *Feature envy* es cuando una función usa más los datos de **otro** objeto que los propios. La regla vive en la entidad dueña de los datos.
 
 ```python
-# ❌ Feature envy: el servicio "le revisa las tripas" a la feria
+# Mal (feature envy): el servicio "le revisa las tripas" a la feria
 aprobadas = [p for p in feria.participaciones if p.estado == "aprobada"]
 if len(aprobadas) < feria.cupo_puestos and feria.estado == "abierta":
     ...
 
-# ✅ Se le pregunta a la feria, que es la dueña de esos datos
+# Bien: se le pregunta a la feria, que es la dueña de esos datos
 if feria.tiene_cupo_libre:
     ...
 ```
@@ -66,8 +66,8 @@ Al aprobar una postulación, la feria no revisa una por una las presentaciones d
 En lugar de leer el estado y cambiarlo desde afuera, se le **pide** a la entidad que haga la acción, y ella valida si puede:
 
 ```python
-# ❌ participacion.estado = "aprobada"   (cualquiera la puede dejar en un estado inválido)
-# ✅ participacion.aprobar()             (valida la transición o lanza un error)
+# Mal:  participacion.estado = "aprobada"   (cualquiera la puede dejar en un estado inválido)
+# Bien: participacion.aprobar()             (valida la transición o lanza un error)
 ```
 
 ### Máquina de estados en vez de código espagueti

@@ -1,9 +1,11 @@
 // Vista del organizador: revisar requisitos, gestionar sus ferias y el catálogo de requisitos.
 
 import { api } from "../api.js";
+import { icono } from "../iconos.js";
 import {
   avisar,
   conectarAcciones,
+  confirmar,
   datosDelFormulario,
   etiquetaEstado,
   formatearFecha,
@@ -22,6 +24,11 @@ const FILTROS_REVISION = [
   { id: "por_revisar", titulo: "Con requisitos por revisar" },
   { id: "todos", titulo: "Todos" },
 ];
+const MENSAJE_SIN_RESULTADOS = {
+  por_revisar: "Ningún emprendimiento tiene requisitos esperando revisión. Tocá «Todos» para verlos a todos.",
+  todos: "Todavía no hay emprendimientos registrados.",
+};
+
 const ESTADOS_POSTULACION = ["pendiente", "en_espera", "aprobada", "rechazada", "baja"];
 
 // ---------- Pestaña: revisar requisitos presentados ----------
@@ -68,12 +75,12 @@ function plantillaRevision({ emprendimientos, requisitos, filtro }) {
       ${FILTROS_REVISION.map((f) => html`
         <button class="boton boton--chico ${f.id === filtro ? "boton--activo" : ""}" data-accion="filtrarRevision" data-filtro="${f.id}">${f.titulo}</button>`)}
     </div>
-    ${emprendimientos.length ? "" : html`<p class="sutil">No hay requisitos esperando revisión.</p>`}
+    ${emprendimientos.length ? "" : html`<p class="sutil">${MENSAJE_SIN_RESULTADOS[filtro]}</p>`}
     <div class="grilla">
       ${emprendimientos.map((e) => html`
         <article class="tarjeta">
           <header class="tarjeta__encabezado">
-            <div><h3>${e.nombre}</h3><p class="sutil">${e.rubro} · 📍 ${e.localidad}</p></div>
+            <div><h3>${e.nombre}</h3><p class="meta">${e.rubro}<span>${icono("ubicacion")} ${e.localidad}</span></p></div>
             <span class="etiqueta etiqueta--${validados(e) === requisitos.length ? "completo" : "incompleto"}">
               Requisitos ${validados(e)}/${requisitos.length}
             </span>
@@ -124,15 +131,13 @@ function plantillaFeria(feria, emprendimientos, estadoPostulacion) {
   return html`
     <article class="tarjeta">
       <header class="tarjeta__encabezado">
-        <div>
-          <h3>${feria.nombre}</h3>
-          <p class="sutil">📍 ${feria.lugar} · 📅 ${formatearFecha(feria.fecha)}</p>
-        </div>
+        <h3>${feria.nombre}</h3>
         ${etiquetaEstado(feria.estado)}
       </header>
-      <p class="cupo">Puestos ocupados: <strong>${feria.puestos_ocupados} / ${feria.cupo_puestos}</strong></p>
+      <p class="meta"><span>${icono("ubicacion")} ${feria.lugar}</span><span>${icono("calendario")} ${formatearFecha(feria.fecha)}</span></p>
+      <p class="cupo">${icono("puestos")} Puestos ocupados: <strong>${feria.puestos_ocupados} / ${feria.cupo_puestos}</strong></p>
 
-      <h4>Postulaciones${estadoPostulacion ? html` · ${etiquetaEstado(estadoPostulacion)}` : ""} (por orden de llegada)</h4>
+      <h4>Postulaciones, por orden de llegada</h4>
       ${feria.postulaciones.length ? "" : html`<p class="sutil">No hay postulaciones${estadoPostulacion ? " en este estado" : ""}.</p>`}
       <ul class="lista">
         ${feria.postulaciones.map((p) => html`
@@ -163,7 +168,7 @@ function plantillaFerias({ ferias, emprendimientos, estadoPostulacion }) {
   const filtros = [{ id: "", titulo: "Todas" }, ...ESTADOS_POSTULACION.map((e) => ({ id: e, titulo: null }))];
   return html`
     <details class="tarjeta" ${ferias.length ? "" : html`open`}>
-      <summary>➕ Crear una feria</summary>
+      <summary>${icono("agregar")} Crear una feria</summary>
       <form data-accion="crearFeria" class="formulario">
         ${camposFeria()}
         <button class="boton boton--primario">Crear feria</button>
@@ -278,11 +283,11 @@ export function montarOrganizador(contenedor, pestania = "revisar") {
       crearFeria: (_, formulario) => intentar(() => api.ferias.crear(datosFeria(formulario)), "Feria creada"),
       editarFeria: ({ feria }, formulario) =>
         intentar(() => api.ferias.editar(feria, datosFeria(formulario)), "Feria actualizada"),
-      cerrarFeria: ({ feria }) =>
-        confirm("¿Cerrar la inscripción? Ya no se van a poder postular.") &&
+      cerrarFeria: async ({ feria }) =>
+        (await confirmar("¿Cerrar la inscripción? Ya no se van a poder postular.", "Cerrar inscripción")) &&
         intentar(() => api.ferias.cerrar(feria), "Inscripción cerrada"),
-      cancelarFeria: ({ feria }) =>
-        confirm("¿Cancelar la feria? No se puede deshacer.") &&
+      cancelarFeria: async ({ feria }) =>
+        (await confirmar("¿Cancelar la feria? No se puede deshacer.", "Cancelar feria")) &&
         intentar(() => api.ferias.cancelar(feria), "Feria cancelada"),
 
       // Postulaciones
@@ -295,7 +300,7 @@ export function montarOrganizador(contenedor, pestania = "revisar") {
       rechazarPostulacion: ({ postulacion }) =>
         intentar(() => api.postulaciones.rechazar(postulacion), "Postulación rechazada"),
       bajaPostulacion: async ({ postulacion }) => {
-        if (!confirm("¿Dar de baja esta postulación?")) return false;
+        if (!(await confirmar("¿Dar de baja esta postulación?", "Dar de baja"))) return false;
         const resultado = await intentar(() => api.postulaciones.darDeBaja(postulacion));
         if (resultado) {
           avisar(resultado.promovida_desde_lista_de_espera ? "Baja registrada: subió el primero de la lista de espera" : "Baja registrada", "ok");
@@ -306,8 +311,8 @@ export function montarOrganizador(contenedor, pestania = "revisar") {
       crearRequisito: (_, formulario) => intentar(() => api.requisitos.crear(datosRequisito(formulario)), "Requisito creado"),
       editarRequisito: ({ requisito }, formulario) =>
         intentar(() => api.requisitos.editar(requisito, datosRequisito(formulario)), "Requisito actualizado"),
-      eliminarRequisito: ({ requisito }) =>
-        confirm("¿Borrar este requisito?") && intentar(() => api.requisitos.eliminar(requisito), "Requisito borrado"),
+      eliminarRequisito: async ({ requisito }) =>
+        (await confirmar("¿Borrar este requisito del catálogo?", "Borrar")) && intentar(() => api.requisitos.eliminar(requisito), "Requisito borrado"),
     },
     refrescar,
   );

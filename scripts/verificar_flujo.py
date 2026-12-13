@@ -105,7 +105,7 @@ class Verificador:
         paso = respuesta.codigo == codigo_esperado and condicion(respuesta.cuerpo)
         if not paso:
             self.fallas.append(f"{descripcion}: {respuesta.codigo} {respuesta.cuerpo}")
-        print(f"{'✔' if paso else '✘'} {descripcion}  [{respuesta.codigo}]")
+        print(f"{'[OK]   ' if paso else '[FALLO]'} {descripcion}  [{respuesta.codigo}]")
         return respuesta.cuerpo
 
     def requerir(

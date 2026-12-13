@@ -1,8 +1,10 @@
 // Vista del emprendedor: sus emprendimientos, productos, requisitos y postulaciones.
 
 import { api } from "../api.js";
+import { icono } from "../iconos.js";
 import {
   conectarAcciones,
+  confirmar,
   datosDelFormulario,
   etiquetaEstado,
   formatearFecha,
@@ -124,7 +126,7 @@ function plantillaEmprendimiento(emprendimiento, requisitos, ferias) {
       <header class="tarjeta__encabezado">
         <div>
           <h3>${emprendimiento.nombre}</h3>
-          <p class="sutil">${emprendimiento.rubro} · 📍 ${emprendimiento.localidad}</p>
+          <p class="meta">${emprendimiento.rubro}<span>${icono("ubicacion")} ${emprendimiento.localidad}</span></p>
         </div>
         <span class="etiqueta etiqueta--${completo ? "completo" : "incompleto"}">Requisitos ${validados}/${requisitos.length}</span>
       </header>
@@ -160,10 +162,9 @@ function plantillaFeria(feria, emprendimientos) {
   const sinEmprendimientos = emprendimientos.length === 0;
   return html`
     <article class="tarjeta feria">
-      <h3>${feria.nombre}</h3>
-      <p>📍 ${feria.lugar}</p>
-      <p>📅 ${formatearFecha(feria.fecha)}</p>
-      <p class="cupo">Puestos ocupados: <strong>${feria.puestos_ocupados} / ${feria.cupo_puestos}</strong></p>
+      <header class="tarjeta__encabezado"><h3>${feria.nombre}</h3>${etiquetaEstado(feria.estado)}</header>
+      <p class="meta"><span>${icono("ubicacion")} ${feria.lugar}</span><span>${icono("calendario")} ${formatearFecha(feria.fecha)}</span></p>
+      <p class="cupo">${icono("puestos")} Puestos ocupados: <strong>${feria.puestos_ocupados} / ${feria.cupo_puestos}</strong></p>
       ${disponibles.length ? html`
         <form class="en-linea" data-accion="postular" data-feria="${feria.id}">
           <select name="emprendimiento" aria-label="Emprendimiento a postular">
@@ -184,7 +185,7 @@ function plantilla({ emprendimientos, requisitos, ferias }) {
       <div class="grilla">${emprendimientos.map((e) => plantillaEmprendimiento(e, requisitos, ferias))}</div>
 
       <details class="tarjeta" ${emprendimientos.length ? "" : html`open`}>
-        <summary>➕ Registrar un emprendimiento</summary>
+        <summary>${icono("agregar")} Registrar un emprendimiento</summary>
         <form data-accion="crearEmprendimiento" class="formulario">
           ${camposEmprendimiento()}
           <button class="boton boton--primario">Registrar</button>
@@ -225,17 +226,17 @@ export function montarEmprendedor(contenedor) {
         intentar(() => api.emprendimientos.agregarProducto(emprendimiento, datosConDescripcion(formulario)), "Producto agregado"),
       editarProducto: ({ emprendimiento, producto }, formulario) =>
         intentar(() => api.emprendimientos.editarProducto(emprendimiento, producto, datosConDescripcion(formulario)), "Producto actualizado"),
-      quitarProducto: ({ emprendimiento, producto }) =>
-        confirm("¿Quitar este producto?") &&
+      quitarProducto: async ({ emprendimiento, producto }) =>
+        (await confirmar("¿Quitar este producto?", "Quitar")) &&
         intentar(() => api.emprendimientos.quitarProducto(emprendimiento, producto), "Producto quitado"),
       presentar: ({ emprendimiento, requisito }, formulario) =>
         intentar(() => api.emprendimientos.presentarRequisito(emprendimiento, Number(requisito), datosDelFormulario(formulario).comentario || null), "Requisito presentado"),
       volverAPresentar: ({ emprendimiento, requisito }, formulario) =>
         intentar(() => api.emprendimientos.volverAPresentar(emprendimiento, Number(requisito), datosDelFormulario(formulario).comentario || null), "Requisito presentado de nuevo"),
       postular: ({ feria }, formulario) =>
-        intentar(() => api.ferias.postular(feria, Number(datosDelFormulario(formulario).emprendimiento)), "¡Postulación enviada! Queda pendiente."),
-      darDeBaja: ({ postulacion }) =>
-        confirm("¿Seguro que querés darte de baja de esta feria?") &&
+        intentar(() => api.ferias.postular(feria, Number(datosDelFormulario(formulario).emprendimiento)), "Postulación enviada: queda pendiente de aprobación"),
+      darDeBaja: async ({ postulacion }) =>
+        (await confirmar("¿Seguro que querés darte de baja de esta feria?", "Darme de baja")) &&
         intentar(() => api.postulaciones.darDeBaja(postulacion), "Te diste de baja"),
     },
     refrescar,

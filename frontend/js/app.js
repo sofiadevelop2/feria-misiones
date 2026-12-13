@@ -48,6 +48,7 @@ function mostrarUsuario() {
 // anterior desaparecen con ella y no se acumulan.
 function contenedorNuevo() {
   const contenedor = document.createElement("div");
+  contenedor.innerHTML = '<p class="cargando">Cargando…</p>';
   document.getElementById("app").replaceChildren(contenedor);
   return contenedor;
 }

@@ -48,7 +48,7 @@ Todo desde el front (http://localhost:8080). Cada paso es un requisito funcional
 7. **Organizador** → **Revisar requisitos** → **Observar** uno con el motivo *"La constancia está vencida"* y **Validar** el otro.
 8. **Ana** recarga: ve la observación y el botón **Volver a presentar**.
    > "Esto antes era un ida y vuelta por WhatsApp."
-9. **Organizador** valida el que faltaba → **Mis ferias** → **Aprobar** → **Aprobada** ✅ (*Puestos ocupados 1 / 1*).
+9. **Organizador** valida el que faltaba → **Mis ferias** → **Aprobar** → **Aprobada** (*Puestos ocupados 1 / 1*).
 
 **La parte que más se luce: el cupo y la lista de espera.**
 
