@@ -34,7 +34,7 @@ Al levantar el sistema se crea un **organizador**:
 
 Los **emprendedores** se registran solos desde la pantalla de inicio (o con `POST /auth/registro`).
 
-Con la base vacía, lo primero que tiene que hacer el organizador es cargar los **requisitos** (pestaña *Catálogo de requisitos*).
+Con la base vacía, lo primero que tiene que hacer el organizador es cargar los **requisitos** (pestaña *Catálogo*).
 
 Para usar las rutas protegidas en `/docs`: botón **Authorize**, en *username* poné el email y en *password* la contraseña.
 
@@ -42,11 +42,11 @@ Para usar las rutas protegidas en `/docs`: botón **Authorize**, en *username* p
 
 | Pantalla | Quién | Qué se puede hacer |
 |---|---|---|
-| Inicio | Todos | Iniciar sesión o registrarse como emprendedor |
-| Emprendedor | Emprendedor | Registrar y editar emprendimientos, gestionar productos, presentar requisitos (y volver a presentar los observados), postularse a ferias abiertas y darse de baja |
-| Organizador · Revisar requisitos | Organizador | Validar u observar los requisitos presentados |
+| Acceso | Todos | Iniciar sesión o crear una cuenta de emprendedor (pestañas *Iniciar sesión* / *Crear cuenta*) |
+| Emprendedor | Emprendedor | Ver un resumen (emprendimientos, postulaciones activas y aprobadas, ferias abiertas), registrar y editar emprendimientos, gestionar productos, presentar requisitos (y presentar nuevamente los observados), postularse a ferias abiertas y darse de baja |
+| Organizador · Revisión | Organizador | Validar u observar los requisitos presentados |
 | Organizador · Mis ferias | Organizador | Crear, editar, cerrar y cancelar ferias; aprobar o rechazar postulaciones; filtrarlas por estado (lista de espera) |
-| Organizador · Catálogo de requisitos | Organizador | Crear, editar y borrar requisitos |
+| Organizador · Catálogo | Organizador | Crear, editar y eliminar requisitos |
 
 ## Endpoints
 
